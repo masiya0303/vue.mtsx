@@ -1,0 +1,160 @@
+{
+    name: ["Vue", ".vue"],
+    ignoreCase: false,
+    bracketPairs: ["{}", "[]", "()", "<>"],
+
+// ------------------- 样式定义 -------------------
+        styles: [
+        "Function",    #C281E7, #FDE6F0,
+        "Component",   #CF89E7, #FDE6F0, @B,
+        "TemplateTag", #FF678D, #FDE6F0, @B,
+        "ScriptTag",   #FF678D, #FDE6F0, @B,
+        "StyleTag",    #FF678D, #FDE6F0, @B,
+        "Variable",    #FF8FAC, #FDE6F0,
+        "AttrName",    #A874C4, #FDE6F0,
+        "Keyword",     #FF678D, #FDE6F0, @B,
+        "Type",        #B1B1F5, #FDE6F0, @I,
+        "VueAPI",      #CF89E7, #FDE6F0, @B,
+        "Directive",   #FF7FC5, #FDE6F0, @B,
+        "CSSProperty", #B282AA, #FDE6F0,
+        "PropKey",     #A874C4, #FDE6F0,
+        "CSSVar",      #AB5CBB, #FDE6F0,
+        "Selector",    #CF89E7, #FDE6F0,
+        "Comment",     #FF93E6, #FDE6F0, @I,
+        "String",      #89AFC4, #FDE6F0,
+        "Number",      #28D3CD, #FDE6F0,
+        "AttrValue",   #89AFC4, #FDE6F0,
+        "Interpolation", #28D3CD, #FDE6F0,
+        "Tag",         #FF678D, #FDE6F0,
+        "AnchorTag",   #9A9AFF, #FDE6F0
+    ],
+
+
+// ------------------- 通用定义 -------------------
+    defines: [
+        "common-strings": {builtin: #QUOTED_STRING#},
+        
+        "numbers": [
+            {match: /\b\d+(\.\d+)?(px|rem|em|%|vh|vw|s|ms)?\b/, 0: "Number"}
+        ],
+
+        "color-preview": [
+            {match: /#([0-9A-Fa-f]{8})\b/, 0: "parseColor(auto,1,HEXA,default)"},
+            {match: /#([0-9A-Fa-f]{6})\b/, 0: "parseColor(auto,1,HEX,default)"},
+            {match: /#([0-9A-Fa-f]{3})\b/, 0: "parseColor(auto,1,HEX,default)"}
+        ],
+
+        "vue-api": [
+            {match: keywordsToRegex("computed ref reactive watch watchEffect onMounted onUnmounted onBeforeMount setup props emit defineProps defineEmits"), 0: "VueAPI"}
+        ],
+
+        "js-keywords": [
+            {match: keywordsToRegex("const let var function return if else for while switch case break continue new this async await import export default typeof in"), 0: "Keyword"}
+        ],
+
+        "typescript": [
+            {match: keywordsToRegex("interface type extends implements keyof typeof"), 0: "Keyword"},
+            {match: /:\s*([A-Za-z_][\w<>|&?]*)/, 1: "Type"},
+            {match: /<([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)>/, 1: "Type"}
+        ],
+
+        "functions": [
+            {match: /\b([A-Za-z_]\w*)\s*\(/, 1: "Function"}
+        ],
+
+        "prop-keys": [
+            {match: /([a-zA-Z_]\w*)\s*:/, 1: "PropKey"}
+        ],
+
+        "css-rules": [
+            {include: "color-preview"},
+            {include: "numbers"},
+            {match: /\/\/.*$/, 0: "Comment"},
+            {match: /\/\*[\s\S]*?\*\//, 0: "Comment"},
+            {match: /--[\w-]+/, 0: "CSSVar"},
+            {match: /[\.#][\w-]+/, 0: "Selector"},
+            {match: keywordsToRegex("top left right bottom position display flex grid opacity gap font-weight align-items justify-content margin padding border color background font-size line-height flex-direction flex-wrap flex-grow flex-shrink flex-basis align-content justify-items justify-self align-self grid-template-columns grid-template-rows overflow overflow-x overflow-y z-index box-shadow text-align vertical-align cursor pointer border-radius transition transform outline min-width min-height max-width max-height object-fit object-position width height"), 0: "CSSProperty"},
+            {include: "common-strings"}
+        ],
+
+        "js-rules": [
+            {match: /\/\/.*$/, 0: "Comment"},
+            {match: /\/\*[\s\S]*?\*\//, 0: "Comment"},
+            {include: "js-keywords"},
+            {include: "vue-api"},
+            {include: "numbers"},
+            {include: "functions"},
+            {include: "prop-keys"},
+            {match: /\b([a-zA-Z_]\w*)\b(?!\s*:)/, 0: "Variable"},
+            {include: "common-strings"},
+            {include: "color-preview"}
+        ],
+
+        "vue-directives": [
+            {match: /\b(v-[\w-]+|@[\w:.]+|:[\w.]+|#[\w-]+)/, 0: "Directive"}
+        ],
+
+        "html-attributes": [
+            {include: "vue-directives"},
+            {
+                start: {match: /(v-[a-z-]+|@[a-z]+|:[a-z]+)\s*=\s*["']/, 1: "Directive"},
+                end: {match: /["']/},
+                contains: [{include: "js-rules"}]
+            },
+            {match: /([a-zA-Z][\w-]*)\s*=\s*("[^"]*"|'[^']*')/, 1: "AttrName", 2: "AttrValue"}
+        ],
+
+        "html-body": [
+            {match: /(?s)<!--.*?(-->|$)/, 0: "Comment"},
+            
+            {
+                start: {match: /\{\{/},
+                end: {match: /\}\}/},
+                contains: [{include: "js-rules"}]
+            },
+            // 组件定义 (首字母大写)
+            {
+                start: {match: /<([A-Z][\w]*)/, 1: "Component"},
+                end: {match: /\/?>/},
+                contains: [{include: "html-attributes"}]
+            },
+            {match: /<\/([A-Z][\w]*)>/, 1: "Component"},
+            // 原生标签定义 (小写开头)
+            {
+                start: {match: /<([a-z][\w-]*)/, 1: "Tag"},
+                end: {match: /\/?>/},
+                contains: [{include: "html-attributes"}]
+            },
+            {match: /<\/([a-z][\w-]*)>/, 1: "Tag"}
+        ],
+
+        "template-block": {
+            start: {match: /<template\b[^>]*>/, 0: "TemplateTag"},
+            end: {match: /<\/template>/, 0: "TemplateTag"},
+            style: "default",
+            contains: [
+                {include: "template-block"},
+                {include: "html-body"}
+            ]
+        }
+    ],
+
+    contains: [
+        {include: "template-block"},
+        {
+            start: {match: /<script\b[^>]*>/, 0: "ScriptTag"},
+            end: {match: /<\/script>/, 0: "ScriptTag"},
+            style: "default",
+            contains: [
+                {include: "js-rules"},
+                {include: "typescript"}
+            ]
+        },
+        {
+            start: {match: /<style\b[^>]*>/, 0: "StyleTag"},
+            end: {match: /<\/style>/, 0: "StyleTag"},
+            style: "default",
+            contains: [{include: "css-rules"}]
+        }
+    ]
+}
